@@ -1,0 +1,70 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    line-height: 1.6;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-serif text-foreground;
+    line-height: 1.2;
+  }
+  
+  /* Utilities for specific typography styles */
+  .heading-hero {
+    @apply text-[56px] md:text-[72px] font-serif leading-[1.2];
+  }
+  .heading-section {
+    @apply text-[36px] md:text-[44px] font-serif leading-[1.2];
+  }
+  .heading-product {
+    @apply text-[18px] md:text-[22px] font-serif leading-[1.2];
+  }
+  .text-body {
+    @apply text-[15px] md:text-[16px] leading-[1.6];
+  }
+  .text-caption {
+    @apply text-[12px] md:text-[13px] uppercase tracking-[0.1em] text-muted font-medium;
+  }
+  
+  /* Glassmorphism utilities */
+  .glass {
+    @apply bg-white/70 backdrop-blur-md border border-white/20 shadow-[0_8px_32px_0_rgba(0,0,0,0.05)];
+  }
+  
+  .glass-dark {
+    @apply bg-black/60 backdrop-blur-md border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.05)];
+  }
+}
+
+/* Custom Animations */
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-33.333%); }
+}
+.animate-marquee {
+  animation: marquee 25s linear infinite;
+}
+
+@keyframes aurora {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+.animate-aurora {
+  animation: aurora 8s ease infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+/* Hide scrollbar utility */
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }

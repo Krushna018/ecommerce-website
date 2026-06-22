@@ -1,5 +1,10 @@
 import { ProductForm } from "@/components/admin/product-form"
+import { Suspense } from "react"
 
 export default function NewProductPage() {
-  return <ProductForm />
+  return (
+    <Suspense fallback={<div className="p-8 text-center text-muted">Loading...</div>}>
+      <ProductForm />
+    </Suspense>
+  )
 }

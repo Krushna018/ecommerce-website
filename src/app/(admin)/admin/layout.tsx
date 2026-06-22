@@ -24,6 +24,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const router = useRouter()
   const [isAuthorized, setIsAuthorized] = useState(false)
 
+  const handleSignOut = async () => {
+    await supabase.auth.signOut()
+    router.push('/admin/login')
+  }
+
   useEffect(() => {
     async function checkAuth() {
       const { data: { user } } = await supabase.auth.getUser()
@@ -94,12 +99,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               Back to Store
             </button>
           </Link>
-          <Link href="/admin/login">
-            <button className="flex w-full items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-muted hover:text-destructive hover:bg-destructive/10 transition-colors">
-              <LogOut className="h-5 w-5" />
-              Sign Out
-            </button>
-          </Link>
+          <button 
+            onClick={handleSignOut}
+            className="flex w-full items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-muted hover:text-destructive hover:bg-destructive/10 transition-colors"
+          >
+            <LogOut className="h-5 w-5" />
+            Sign Out
+          </button>
         </div>
       </aside>
 

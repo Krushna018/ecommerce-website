@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
+import { useEffect, useState } from "react"
 import { LayoutDashboard, ShoppingBag, ShoppingCart, Users, Settings, LogOut, FileText, Tag, Image as ImageIcon, BarChart2, Search } from "lucide-react"
+import { supabase } from "@/lib/supabase"
 
 const SIDEBAR_ITEMS = [
   { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
@@ -19,6 +21,43 @@ const SIDEBAR_ITEMS = [
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
+  const router = useRouter()
+  const [isAuthorized, setIsAuthorized] = useState(false)
+
+  useEffect(() => {
+    async function checkAuth() {
+      const { data: { user } } = await supabase.auth.getUser()
+      
+      if (!user) {
+        router.push('/admin/login')
+        return
+      }
+
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .single()
+
+      if (profile?.role !== 'admin') {
+        router.push('/')
+        return
+      }
+
+      setIsAuthorized(true)
+    }
+    
+    checkAuth()
+  }, [router])
+
+  if (!isAuthorized) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-secondary/30">
+        <div className="w-8 h-8 border-4 border-accent border-t-transparent rounded-full animate-spin mb-4"></div>
+        <p className="text-muted text-sm font-medium">Verifying admin access...</p>
+      </div>
+    )
+  }
 
   return (
     <div className="flex min-h-screen bg-secondary/30">

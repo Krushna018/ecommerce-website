@@ -197,9 +197,11 @@ export default function AccountPage() {
                           <p className="text-xs font-bold text-muted uppercase tracking-wider mb-1">Total</p>
                           <p className="font-bold">₹{order.total.toFixed(2)}</p>
                         </div>
-                        <div className="mt-4 sm:mt-0">
-                          <p className="text-xs font-bold text-muted uppercase tracking-wider mb-1">Order Number</p>
-                          <p className="font-mono font-medium">{order.id.split('-')[0]}</p>
+                        <div className="mt-4 sm:mt-0 max-w-[200px]">
+                          <p className="text-xs font-bold text-muted uppercase tracking-wider mb-1">Order ID</p>
+                          <p className="font-mono text-xs font-medium truncate bg-secondary/50 px-2 py-1 rounded" title={order.id}>
+                            {order.id}
+                          </p>
                         </div>
                       </div>
                       <div className="flex justify-between items-center mb-6">

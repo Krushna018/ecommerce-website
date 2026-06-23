@@ -13,6 +13,7 @@ import Link from "next/link"
 export default function ProductDetailPage({ params }: { params: { slug: string } }) {
   const [product, setProduct] = useState<any>(null)
   const [reviews, setReviews] = useState<any[]>([])
+  const [relatedProducts, setRelatedProducts] = useState<any[]>([])
   const [user, setUser] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [selectedImage, setSelectedImage] = useState(0)
@@ -47,7 +48,7 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
         supabase
           .from('products')
           .select(`
-            id, title, slug, description, specifications, shipping_returns, price, sale_price,
+            id, title, slug, description, specifications, shipping_returns, price, sale_price, category_id,
             product_images ( image_url, sort_order )
           `)
           .eq('slug', params.slug)
@@ -81,6 +82,30 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
             .eq('product_id', data.id)
             .maybeSingle()
           if (wlData) setIsWishlisted(true)
+        }
+        
+        // Fetch related products
+        if (data.category_id) {
+          const { data: relatedData } = await supabase
+            .from('products')
+            .select(`
+              id, title, slug, price, sale_price,
+              product_images ( image_url, sort_order )
+            `)
+            .eq('category_id', data.category_id)
+            .neq('id', data.id)
+            .eq('status', 'active')
+            .limit(4);
+            
+          if (relatedData) {
+            setRelatedProducts(relatedData.map(p => {
+              const imgs = p.product_images?.sort((a: any, b: any) => a.sort_order - b.sort_order) || [];
+              return {
+                ...p,
+                image: imgs.length > 0 ? imgs[0].image_url : 'https://placehold.co/600x800?text=No+Image'
+              }
+            }));
+          }
         }
       }
       if (reviewsRes.data) {
@@ -339,6 +364,51 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
           </div>
         </div>
       </div>
+
+      {/* You Might Also Like Section */}
+      {relatedProducts.length > 0 && (
+        <div className="mt-24 border-t border-muted pt-16">
+          <div className="flex items-center justify-between mb-8">
+            <h2 className="heading-section">You Might Also Like</h2>
+            <Link href="/products" className="text-sm font-bold text-accent hover:underline">
+              View All
+            </Link>
+          </div>
+          
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            {relatedProducts.map((p) => (
+              <Link key={p.id} href={`/products/${p.slug}`} className="group flex flex-col gap-3">
+                <div className="relative aspect-[3/4] w-full overflow-hidden rounded-lg bg-secondary">
+                  <Image 
+                    src={p.image} 
+                    alt={p.title} 
+                    fill 
+                    className="object-cover transition-transform duration-500 group-hover:scale-105" 
+                  />
+                  {p.sale_price && (
+                    <div className="absolute top-2 left-2 bg-accent text-white text-xs font-bold px-2 py-1 rounded">
+                      SALE
+                    </div>
+                  )}
+                </div>
+                <div className="flex flex-col">
+                  <h3 className="font-bold text-sm md:text-base line-clamp-1 group-hover:text-accent transition-colors">{p.title}</h3>
+                  <div className="flex items-center gap-2 mt-1">
+                    {p.sale_price ? (
+                       <>
+                         <span className="text-destructive font-bold">₹{p.sale_price.toFixed(2)}</span>
+                         <span className="text-xs text-muted line-through">₹{p.price.toFixed(2)}</span>
+                       </>
+                    ) : (
+                      <span className="font-bold">₹{p.price.toFixed(2)}</span>
+                    )}
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Reviews Section */}
       <div className="mt-24 border-t border-muted pt-16">

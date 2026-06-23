@@ -26,6 +26,10 @@ export default function CheckoutPage() {
   const [zip, setZip] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("cod"); // 'razorpay' or 'cod'
   
+  // Create Account State
+  const [createAccount, setCreateAccount] = useState(false);
+  const [password, setPassword] = useState("");
+  
   // Coupon State
   const [couponCode, setCouponCode] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<any>(null);
@@ -119,8 +123,36 @@ export default function CheckoutPage() {
       country: "IN"
     };
 
+    let finalUserId = user?.id;
+
+    // Create account if requested
+    if (!user && createAccount && password) {
+      const { data: authData, error: authError } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            first_name: firstName,
+            last_name: lastName,
+          }
+        }
+      });
+      
+      if (authError) {
+        alert("Account creation failed: " + authError.message);
+        setLoading(false);
+        return;
+      }
+      
+      if (authData.user) {
+        finalUserId = authData.user.id;
+        
+        // Also update the profile role if needed, though default is usually fine
+      }
+    }
+
     const orderData = {
-      userId: user?.id,
+      userId: finalUserId,
       email,
       name: `${firstName} ${lastName}`.trim(),
       shippingAddress,
@@ -261,6 +293,35 @@ export default function CheckoutPage() {
                     className="w-full p-3 bg-secondary/50 border border-muted rounded-md focus:border-accent focus:outline-none" 
                   />
                 </div>
+                
+                {!user && (
+                  <div className="mt-2">
+                    <label className="flex items-center gap-2 cursor-pointer mb-3">
+                      <input 
+                        type="checkbox" 
+                        checked={createAccount}
+                        onChange={(e) => setCreateAccount(e.target.checked)}
+                        className="rounded border-muted w-4 h-4 accent-foreground"
+                      />
+                      <span className="text-sm font-medium">Create an account for faster checkout next time</span>
+                    </label>
+                    
+                    {createAccount && (
+                      <div className="animate-in fade-in slide-in-from-top-2 duration-200">
+                        <label className="block text-sm text-muted mb-1">Create Password</label>
+                        <input 
+                          type="password" 
+                          required={createAccount}
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          placeholder="Minimum 6 characters"
+                          minLength={6}
+                          className="w-full p-3 bg-secondary/50 border border-muted rounded-md focus:border-accent focus:outline-none" 
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </section>
 

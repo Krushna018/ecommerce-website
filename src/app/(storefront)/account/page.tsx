@@ -199,7 +199,7 @@ export default function AccountPage() {
                         </div>
                         <div className="mt-4 sm:mt-0 max-w-[200px]">
                           <p className="text-xs font-bold text-muted uppercase tracking-wider mb-1">Order ID</p>
-                          <p className="font-mono text-xs font-medium truncate bg-secondary/50 px-2 py-1 rounded" title={order.id}>
+                          <p className="font-mono text-xs font-medium break-all bg-secondary/50 px-2 py-1 rounded" title={order.id}>
                             {order.id}
                           </p>
                         </div>

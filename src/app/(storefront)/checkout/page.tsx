@@ -27,7 +27,6 @@ export default function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState("cod"); // 'razorpay' or 'cod'
   
   // Create Account State
-  const [createAccount, setCreateAccount] = useState(false);
   const [password, setPassword] = useState("");
   
   // Coupon State
@@ -125,8 +124,8 @@ export default function CheckoutPage() {
 
     let finalUserId = user?.id;
 
-    // Create account if requested
-    if (!user && createAccount && password) {
+    // Force account creation for guests
+    if (!user) {
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email,
         password,
@@ -139,15 +138,13 @@ export default function CheckoutPage() {
       });
       
       if (authError) {
-        alert("Account creation failed: " + authError.message);
+        alert("Account creation failed (Email might already be registered). Please log in or try another email.");
         setLoading(false);
         return;
       }
       
       if (authData.user) {
         finalUserId = authData.user.id;
-        
-        // Also update the profile role if needed, though default is usually fine
       }
     }
 
@@ -281,7 +278,7 @@ export default function CheckoutPage() {
             
             {/* Contact Info */}
             <section>
-              <h2 className="text-xl font-bold mb-4">Contact Information</h2>
+              <h2 className="text-xl font-bold mb-4">{user ? "Contact Information" : "Create Account & Contact Info"}</h2>
               <div className="grid grid-cols-1 gap-4">
                 <div>
                   <label className="block text-sm text-muted mb-1">Email Address</label>
@@ -295,31 +292,20 @@ export default function CheckoutPage() {
                 </div>
                 
                 {!user && (
-                  <div className="mt-2">
-                    <label className="flex items-center gap-2 cursor-pointer mb-3">
-                      <input 
-                        type="checkbox" 
-                        checked={createAccount}
-                        onChange={(e) => setCreateAccount(e.target.checked)}
-                        className="rounded border-muted w-4 h-4 accent-foreground"
-                      />
-                      <span className="text-sm font-medium">Create an account for faster checkout next time</span>
-                    </label>
-                    
-                    {createAccount && (
-                      <div className="animate-in fade-in slide-in-from-top-2 duration-200">
-                        <label className="block text-sm text-muted mb-1">Create Password</label>
-                        <input 
-                          type="password" 
-                          required={createAccount}
-                          value={password}
-                          onChange={(e) => setPassword(e.target.value)}
-                          placeholder="Minimum 6 characters"
-                          minLength={6}
-                          className="w-full p-3 bg-secondary/50 border border-muted rounded-md focus:border-accent focus:outline-none" 
-                        />
-                      </div>
-                    )}
+                  <div className="animate-in fade-in slide-in-from-top-2 duration-200">
+                    <div className="flex justify-between items-center mb-1">
+                      <label className="block text-sm text-muted">Create Password</label>
+                      <a href="/login" className="text-xs text-accent hover:underline">Already have an account? Log in</a>
+                    </div>
+                    <input 
+                      type="password" 
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Minimum 6 characters required"
+                      minLength={6}
+                      className="w-full p-3 bg-secondary/50 border border-muted rounded-md focus:border-accent focus:outline-none" 
+                    />
                   </div>
                 )}
               </div>

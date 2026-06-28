@@ -1,5 +1,6 @@
 import { Header } from "@/components/storefront/header"
 import { Footer } from "@/components/storefront/footer"
+import { AiChatbot } from "@/components/storefront/ai-chatbot"
 import { CartProvider } from "@/components/storefront/cart-context"
 import { CartDrawer } from "@/components/storefront/cart-drawer"
 
@@ -17,6 +18,7 @@ export default function StorefrontLayout({
         </main>
         <Footer />
         <CartDrawer />
+        <AiChatbot />
       </div>
     </CartProvider>
   )

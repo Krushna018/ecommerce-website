@@ -36,29 +36,28 @@ export function Header() {
 
     const timer = setTimeout(async () => {
       setIsFetchingSuggestions(true)
-      const { data } = await supabase
-        .from('products')
-        .select(`
-          id, title, slug, price, sale_price,
-          product_images(image_url, sort_order)
-        `)
-        .eq('status', 'active')
-        .ilike('title', `%${searchQuery.trim()}%`)
-        .limit(5)
-      
-      if (data) {
-        setSuggestions(data.map(p => {
-          const images = p.product_images?.sort((a: any, b: any) => a.sort_order - b.sort_order) || []
-          return {
+      try {
+        const response = await fetch('/api/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: searchQuery.trim() })
+        });
+        const { products, error } = await response.json();
+        
+        if (products && !error) {
+          setSuggestions(products.map((p: any) => ({
             id: p.slug,
             title: p.title,
             price: p.sale_price || p.price,
-            image: images.length > 0 ? images[0].image_url : null
-          }
-        }))
+            image: p.image_url || null
+          })))
+        }
+      } catch (e) {
+        console.error('Search error:', e)
+      } finally {
+        setIsFetchingSuggestions(false)
       }
-      setIsFetchingSuggestions(false)
-    }, 300)
+    }, 500) // Increase debounce for API
 
     return () => clearTimeout(timer)
   }, [searchQuery])

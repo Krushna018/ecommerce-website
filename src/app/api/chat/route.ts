@@ -44,7 +44,7 @@ export async function POST(req: Request) {
 
   // Call the language model
   const result = await streamText({
-    model: google('models/gemini-1.5-flash-latest'),
+    model: google('gemini-2.5-flash'),
     system: systemPrompt,
     messages,
   });

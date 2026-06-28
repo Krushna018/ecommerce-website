@@ -1,4 +1,4 @@
-import { google } from '@ai-sdk/google';
+import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { streamText } from 'ai';
 import { createClient } from '@supabase/supabase-js';
 
@@ -37,6 +37,10 @@ export async function POST(req: Request) {
     - Do not use markdown tables unless explicitly asked. Use bullet points for readability.
     - Never invent fake products or fake prices.
   `;
+
+  const google = createGoogleGenerativeAI({
+    apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GEMINI_API_KEY,
+  });
 
   // Call the language model
   const result = await streamText({

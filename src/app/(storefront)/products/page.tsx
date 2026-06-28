@@ -28,36 +28,63 @@ function ProductListings() {
         .eq('status', 'active')
 
       if (searchQuery) {
-        query = query.ilike('title', `%${searchQuery}%`)
-      }
-
-      const { data } = await query
-
-      if (data) {
-        let filteredData = data
-
-        // If category filter is applied, filter the results
-        if (categorySlug) {
-          filteredData = data.filter(p => p.categories?.slug === categorySlug)
-        }
-
-        const formatted = filteredData.map(p => {
-          const images = p.product_images?.sort((a: any, b: any) => a.sort_order - b.sort_order) || []
-          return {
-            id: p.slug,
-            title: p.title,
-            price: p.price,
-            salePrice: p.sale_price,
-            image: images.length > 0 ? images[0].image_url : 'https://placehold.co/600x600?text=No+Image',
-            secondaryImage: images.length > 1 ? images[1].image_url : undefined,
+        // Use AI Semantic Search
+        try {
+          const response = await fetch('/api/search', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query: searchQuery })
+          });
+          const { products: searchResults } = await response.json();
+          
+          if (searchResults) {
+            let formatted = searchResults.map((p: any) => ({
+              id: p.slug,
+              title: p.title,
+              price: p.price,
+              salePrice: p.sale_price,
+              image: p.image_url || 'https://placehold.co/600x600?text=No+Image',
+            }));
+            
+            if (sortBy === 'newest') formatted.sort((a: any, b: any) => (b.id > a.id ? 1 : -1));
+            if (sortBy === 'price-low') formatted.sort((a: any, b: any) => (a.salePrice || a.price) - (b.salePrice || b.price));
+            if (sortBy === 'price-high') formatted.sort((a: any, b: any) => (b.salePrice || b.price) - (a.salePrice || a.price));
+            
+            setProducts(formatted);
           }
-        })
-        
-        if (sortBy === 'newest') formatted.sort((a, b) => (b.id > a.id ? 1 : -1)) // rough newest sort
-        if (sortBy === 'price-low') formatted.sort((a, b) => (a.salePrice || a.price) - (b.salePrice || b.price))
-        if (sortBy === 'price-high') formatted.sort((a, b) => (b.salePrice || b.price) - (a.salePrice || a.price))
-        
-        setProducts(formatted)
+        } catch (e) {
+          console.error('Semantic search failed:', e);
+        }
+      } else {
+        // Standard Database Query
+        const { data } = await query
+  
+        if (data) {
+          let filteredData = data
+  
+          // If category filter is applied, filter the results
+          if (categorySlug) {
+            filteredData = data.filter(p => p.categories?.slug === categorySlug)
+          }
+  
+          const formatted = filteredData.map(p => {
+            const images = p.product_images?.sort((a: any, b: any) => a.sort_order - b.sort_order) || []
+            return {
+              id: p.slug,
+              title: p.title,
+              price: p.price,
+              salePrice: p.sale_price,
+              image: images.length > 0 ? images[0].image_url : 'https://placehold.co/600x600?text=No+Image',
+              secondaryImage: images.length > 1 ? images[1].image_url : undefined,
+            }
+          })
+          
+          if (sortBy === 'newest') formatted.sort((a, b) => (b.id > a.id ? 1 : -1)) 
+          if (sortBy === 'price-low') formatted.sort((a, b) => (a.salePrice || a.price) - (b.salePrice || b.price))
+          if (sortBy === 'price-high') formatted.sort((a, b) => (b.salePrice || b.price) - (a.salePrice || a.price))
+          
+          setProducts(formatted)
+        }
       }
       setLoading(false)
     }

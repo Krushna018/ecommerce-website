@@ -1,6 +1,5 @@
 "use client";
 
-import { useChat } from '@ai-sdk/react';
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MessageSquare, X, Send, Bot, User, Loader2 } from 'lucide-react';
@@ -8,21 +7,44 @@ import { MessageSquare, X, Send, Bot, User, Loader2 } from 'lucide-react';
 export function AiChatbot() {
   const [isOpen, setIsOpen] = useState(false);
   const [chatInput, setChatInput] = useState('');
+  const [messages, setMessages] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
   
-  const chatContext = useChat({
-    api: '/api/chat',
-  });
-  
-  const messages = chatContext.messages || [];
-  const isLoading = chatContext.isLoading || false;
-  
-  const submitMessage = (msg: any) => {
-    if (typeof (chatContext as any).append === 'function') {
-      (chatContext as any).append(msg);
-    } else if (typeof (chatContext as any).sendMessage === 'function') {
-      (chatContext as any).sendMessage(msg);
-    } else {
-      console.error('No send function found:', Object.keys(chatContext));
+  const submitMessage = async (msg: any) => {
+    const newMessages = [...messages, msg];
+    setMessages(newMessages);
+    setIsLoading(true);
+    setChatInput('');
+    
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: newMessages })
+      });
+      
+      if (!response.ok) throw new Error(response.statusText);
+      
+      const reader = response.body?.getReader();
+      if (!reader) return;
+      const decoder = new TextDecoder();
+      
+      let aiContent = '';
+      setMessages([...newMessages, { role: 'assistant', content: '' }]);
+      
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        
+        const chunk = decoder.decode(value, { stream: true });
+        aiContent += chunk;
+        setMessages([...newMessages, { role: 'assistant', content: aiContent }]);
+      }
+    } catch (err) {
+      console.error(err);
+      setMessages([...newMessages, { role: 'assistant', content: 'Sorry, I encountered an error. Please try again.' }]);
+    } finally {
+      setIsLoading(false);
     }
   };
   

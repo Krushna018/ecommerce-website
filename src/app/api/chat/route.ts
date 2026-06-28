@@ -49,6 +49,6 @@ export async function POST(req: Request) {
     messages,
   });
 
-  // Respond with the stream
-  return result.toUIMessageStreamResponse();
+  // Respond with the raw text stream
+  return result.toTextStreamResponse();
 }

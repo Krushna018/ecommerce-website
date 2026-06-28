@@ -7,9 +7,24 @@ import { MessageSquare, X, Send, Bot, User, Loader2 } from 'lucide-react';
 
 export function AiChatbot() {
   const [isOpen, setIsOpen] = useState(false);
-  const { messages, input, handleInputChange, handleSubmit, isLoading } = useChat({
+  const [chatInput, setChatInput] = useState('');
+  
+  const chatContext = useChat({
     api: '/api/chat',
   });
+  
+  const messages = chatContext.messages || [];
+  const isLoading = chatContext.isLoading || false;
+  
+  const submitMessage = (msg: any) => {
+    if (typeof (chatContext as any).append === 'function') {
+      (chatContext as any).append(msg);
+    } else if (typeof (chatContext as any).sendMessage === 'function') {
+      (chatContext as any).sendMessage(msg);
+    } else {
+      console.error('No send function found:', Object.keys(chatContext));
+    }
+  };
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -97,17 +112,25 @@ export function AiChatbot() {
 
             {/* Input Area */}
             <div className="p-3 bg-background border-t border-muted shrink-0">
-              <form onSubmit={handleSubmit} className="flex gap-2">
+              <form 
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!chatInput.trim()) return;
+                  submitMessage({ role: 'user', content: chatInput });
+                  setChatInput('');
+                }} 
+                className="flex gap-2"
+              >
                 <input
                   className="flex-1 bg-secondary rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50"
-                  value={input || ''}
+                  value={chatInput}
                   placeholder="Ask a question..."
-                  onChange={handleInputChange}
+                  onChange={(e) => setChatInput(e.target.value)}
                   disabled={isLoading}
                 />
                 <button
                   type="submit"
-                  disabled={isLoading || !input?.trim()}
+                  disabled={isLoading || !chatInput.trim()}
                   className="w-10 h-10 shrink-0 bg-accent text-white rounded-full flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed hover:bg-accent/90 transition-colors"
                 >
                   {isLoading ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} className="ml-1" />}
